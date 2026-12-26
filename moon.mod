@@ -10,4 +10,4 @@ license = "Apache-2.0"
 
 keywords = [ "time-series", "visualization", "moonbit" ]
 
-description = "时序图表的分段抽样、像素列极值与原始下标追踪。"
+description = "多通道传感记录的同步选点、误差复核与视窗预览。"
