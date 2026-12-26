@@ -13,6 +13,7 @@ pub(all) enum Problem {
   BadValue(Int32)
   BadBreak(Int32)
   BadWindow
+  BadWidth
 }
 
 ///|

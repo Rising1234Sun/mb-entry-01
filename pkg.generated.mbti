@@ -19,9 +19,11 @@ pub(all) enum Problem {
   BadValue(Int32)
   BadBreak(Int32)
   BadWindow
+  BadWidth
 }
 
 type Series
+pub fn Series::envelope(Self, Int64, Int64, Int32) -> Result[Array[Array[Int32]], Problem]
 pub fn Series::sample(Self, Int32) -> Point?
 pub fn Series::segments(Self) -> Array[(Int32, Int32)]
 pub fn Series::window(Self, Int64, Int64) -> Result[Array[(Int32, Int32)], Problem]
