@@ -99,7 +99,17 @@ pub fn Signals::deviation(
     b >= self.ticks.length() {
     return None
   }
-  if !self.runs.any(r => r.0 <= a && b < r.1) {
+  let mut lo = 0
+  let mut hi = self.runs.length()
+  while lo < hi {
+    let mid = lo + (hi - lo) / 2
+    if self.runs[mid].1 <= a {
+      lo = mid + 1
+    } else {
+      hi = mid
+    }
+  }
+  if lo == self.runs.length() || b >= self.runs[lo].1 {
     return None
   }
   let xs = self.lanes[channel]

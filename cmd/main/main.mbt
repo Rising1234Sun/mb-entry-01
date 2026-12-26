@@ -1,6 +1,20 @@
 ///|
 /// 传感器在中间断开过一次。每 16 个样本等距取点会同时漏掉正负峰。
 fn main {
+  let multi = @viewpick.signals(
+    [0L, 1L, 2L, 3L, 4L, 5L, 6L],
+    [[10, 11, 12, 13, 14, 15, 16], [0, 4, 8, 6, 4, 2, 0]],
+    [0, 0],
+  ).unwrap()
+  let plan = multi.minimum().unwrap()
+  let bad = multi.audit([[0, 6]]).unwrap().unwrap()
+  guard multi.audit(plan).unwrap() == None && plan == [[0, 2, 6]] else {
+    abort("同步抽样失败")
+  }
+  let kept = plan[0].map(k => k.to_string()).join(", ")
+  println(
+    "两通道零误差：7 行保留下标 [\{kept}]；只留首尾会在通道 \{bad.channel+1} 第 \{bad.error.at+1} 行超限",
+  )
   let raw : Array[@viewpick.Point] = Array::makei(8192, i => {
     let value = match i {
       1203 => 680.0
