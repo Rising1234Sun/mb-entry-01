@@ -1,0 +1,32 @@
+// Generated file, DON'T EDIT IT
+package "Rising1234Sun/viewpick"
+
+// Values
+pub fn series(Array[Point], breaks? : Array[Int32]) -> Result[Series, Problem]
+
+// Errors
+
+// Types and methods
+#derive(Eq)
+pub(all) struct Point {
+  x : Int64
+  y : Double
+}
+
+#derive(Eq)
+pub(all) enum Problem {
+  BadTime(Int32)
+  BadValue(Int32)
+  BadBreak(Int32)
+}
+
+pub struct Series {
+  points : Array[Point]
+  runs : Array[(Int32, Int32)]
+}
+pub fn Series::sample(Self, Int32) -> Point?
+pub fn Series::segments(Self) -> Array[(Int32, Int32)]
+
+// Type aliases
+
+// Traits
