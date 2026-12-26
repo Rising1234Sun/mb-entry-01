@@ -2,6 +2,8 @@
 package "Rising1234Sun/viewpick"
 
 // Values
+pub fn lttb(Array[Point], Int32) -> Result[Array[Int32], Problem]
+
 pub fn series(Array[Point], breaks? : Array[Int32]) -> Result[Series, Problem]
 
 // Errors
@@ -20,6 +22,7 @@ pub(all) enum Problem {
   BadBreak(Int32)
   BadWindow
   BadWidth
+  TooFew(Int32)
 }
 
 type Series
