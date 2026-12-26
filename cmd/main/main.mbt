@@ -1,8 +1,29 @@
 ///|
+/// 传感器在中间断开过一次。每 16 个样本等距取点会同时漏掉正负峰。
 fn main {
-  let s = @viewpick.series([{ x: 0L, y: 3.0, }, { x: 120L, y: 5.0, }], breaks=[
-    1,
-  ]).unwrap()
-  let runs = s.window(0L, 120L).unwrap()
-  println("断线后的段数：\{runs.length()}")
+  let raw : Array[@viewpick.Point] = Array::makei(8192, i => {
+    let value = match i {
+      1203 => 680.0
+      5287 => -410.0
+      _ => (i % 23).to_double()
+    }
+    { x: 1700000000000000000L + i.to_int64() * 1000L, y: value, }
+  })
+  let samples = @viewpick.series(raw, breaks=[4096]).unwrap()
+  let start = raw[0].x
+  let end = raw[8191].x
+  let columns = samples.index().envelope(start, end, 128).unwrap()
+  let report = samples.plan(start, end, 160, pins=[1203, 5287]).unwrap()
+  let peaks = columns[0].contains(1203) && columns[1].contains(5287)
+  let alarms = report[0].contains(1203) && report[1].contains(5287)
+  let size = report[0].length() + report[1].length()
+  guard peaks && alarms && size == 160 && columns.length() == 2 else {
+    abort("保真校验失败")
+  }
+  println(
+    "输入 \{raw.length()} 点，按 128 像素列输出 \{columns[0].length()+columns[1].length()} 点，保留 \{columns.length()} 段",
+  )
+  println(
+    "两个峰值均保留：\{peaks}，导出 \{size} 点，告警下标 1203、5287 均可回查：\{alarms}",
+  )
 }
