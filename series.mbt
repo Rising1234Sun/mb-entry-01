@@ -16,6 +16,7 @@ pub(all) enum Problem {
   BadWidth
   TooFew(Int32)
   BadPin(Int32)
+  BadRange
 }
 
 ///|

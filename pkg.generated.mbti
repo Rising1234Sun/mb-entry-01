@@ -24,10 +24,15 @@ pub(all) enum Problem {
   BadWidth
   TooFew(Int32)
   BadPin(Int32)
+  BadRange
 }
+
+type RangeIndex
+pub fn RangeIndex::extrema(Self, Int32, Int32) -> Result[(Int32, Int32), Problem]
 
 type Series
 pub fn Series::envelope(Self, Int64, Int64, Int32) -> Result[Array[Array[Int32]], Problem]
+pub fn Series::index(Self) -> RangeIndex
 pub fn Series::plan(Self, Int64, Int64, Int32, pins? : Array[Int32]) -> Result[Array[Array[Int32]], Problem]
 pub fn Series::sample(Self, Int32) -> Point?
 pub fn Series::segments(Self) -> Array[(Int32, Int32)]
