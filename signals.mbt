@@ -18,6 +18,7 @@ pub(all) enum SignalError {
   InvalidPin(Int32)
   SpanTooLong(Int32)
   InvalidPlan
+  WorkLimit
 }
 
 ///|

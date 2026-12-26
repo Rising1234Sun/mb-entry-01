@@ -58,11 +58,13 @@ pub(all) enum SignalError {
   InvalidPin(Int32)
   SpanTooLong(Int32)
   InvalidPlan
+  WorkLimit
 }
 
 type Signals
 pub fn Signals::audit(Self, Array[Array[Int32]], pins? : Array[Int32]) -> Result[Violation?, SignalError]
 pub fn Signals::deviation(Self, Int32, Int32, Int32) -> Deviation?
+pub fn Signals::minimum(Self, pins? : Array[Int32]) -> Result[Array[Array[Int32]], SignalError]
 
 #derive(Eq)
 pub(all) struct Violation {
