@@ -18,14 +18,13 @@ pub(all) enum Problem {
   BadTime(Int32)
   BadValue(Int32)
   BadBreak(Int32)
+  BadWindow
 }
 
-pub struct Series {
-  points : Array[Point]
-  runs : Array[(Int32, Int32)]
-}
+type Series
 pub fn Series::sample(Self, Int32) -> Point?
 pub fn Series::segments(Self) -> Array[(Int32, Int32)]
+pub fn Series::window(Self, Int64, Int64) -> Result[Array[(Int32, Int32)], Problem]
 
 // Type aliases
 

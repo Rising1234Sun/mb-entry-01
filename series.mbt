@@ -12,11 +12,12 @@ pub(all) enum Problem {
   BadTime(Int32)
   BadValue(Int32)
   BadBreak(Int32)
+  BadWindow
 }
 
 ///|
 /// 只读快照。每个区间左闭右开，区间之间禁止连线。
-pub struct Series {
+struct Series {
   points : Array[Point]
   runs : Array[(Int32, Int32)]
 }
