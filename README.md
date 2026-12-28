@@ -2,11 +2,15 @@
 
 给多路传感器信号选择一组共同的原始采样时刻。允许每个通道单独设置误差上限、指定事件必须保留、重启后断线。可审查任意外部选点，返回发生超限的通道、区间、行号和精确偏差。适合仪表记录归档、设备事件报告和多条曲线同步回放。纯 MoonBit，无外部运行依赖。
 
+[Mooncakes 0.2.0](https://mooncakes.io/docs/Rising1234Sun/viewpick) · [同版本源码与完整样例](https://github.com/Rising1234Sun/mb-entry-01/tree/v0.2.0)
+
+以下演示命令在本模块根目录运行。要在自己的项目中引入库，请看下方的“接入”。
+
 ## 144 行厨房温湿度记录，最多存 24 行
 
 同一条采样记录包含温度和湿度。如果只按温度挑点，可能漏掉湿度突升的时刻。给定存储上限和各自的最大容差，`--compare` 会找出一组能同时还原两列的原始行，并用相同行数对照三种常规方案。
 
-![同样存下 24 行，均匀取样漏掉了 55.89% 的湿度峰值，双通道选点保留了峰值](examples/kitchen.svg)
+![同样存下 24 行，均匀取样漏掉了 55.89% 的湿度峰值，双通道选点保留了峰值](https://raw.githubusercontent.com/Rising1234Sun/mb-entry-01/v0.2.0/examples/kitchen.svg)
 
 在本仓库根目录执行，无需联网。示例采用百分之一摄氏度和百分之一湿度百分点为单位，最大容差分别为 20 和 100。
 
@@ -97,11 +101,11 @@ moon run cmd/main
 
 一台仪表重启后，第二段时间戳从零开始。两路数据同时导出时还要保留操作员指定的第 5 号事件。分段结果应为 `[[0, 1, 3], [4, 5, 6, 7]]`。第二段若删去第 5 号事件，审查会返回 `InvalidPin(5)`。
 
-在仓库根目录运行 `moon test usage_test.mbt`，核对[输入和预期结果](usage_test.mbt)。该文件包含三个用例。
+在仓库根目录运行 `moon test usage_test.mbt`，核对[输入和预期结果](https://github.com/Rising1234Sun/mb-entry-01/blob/v0.2.0/usage_test.mbt)。该文件包含三个用例。
 
 ## 接入
 
-已在 [Mooncakes](https://mooncakes.io/docs/Rising1234Sun/viewpick) 发布 `0.1.0`。在使用方项目根目录运行 `moon add Rising1234Sun/viewpick`，在使用方 `moon.pkg` 的 import 中加入 `"Rising1234Sun/viewpick"`。源码内示例见 `cmd/main`。
+在使用方项目根目录执行 `moon add Rising1234Sun/viewpick@0.2.0`，然后在 `moon.pkg` 的 import 列表中加入 `"Rising1234Sun/viewpick"`。调用方应处理无效下标和取样预算不足等错误。
 
 ```mbt check
 test {
@@ -133,4 +137,4 @@ test {
 - [Chart.js 的折线抽稀说明](https://www.chartjs.org/docs/latest/configuration/decimation.html)介绍了在屏幕宽度有限时保留极值的用途，供本库的像素预览场景参考。Chart.js 采用 [MIT 许可](https://github.com/chartjs/Chart.js/blob/master/LICENSE.md)。
 - Sveinn Steinarsson 的 [flot-downsample](https://github.com/sveinn-steinarsson/flot-downsample) 提供 LTTB 的论文入口与原型，供固定预算抽样参考。该插件的 [MIT 许可](https://github.com/sveinn-steinarsson/flot-downsample/blob/master/jquery.flot.downsample.js#L1-L22)见源码文件头。
 
-上述参考仅涉及可视化抽样。多通道同步导出与误差复核由本库独立实现。项目未移植或捆绑上述项目的源码，viewpick 的 MoonBit 代码采用 [Apache-2.0](LICENSE)。
+上述参考仅涉及可视化抽样。多通道同步导出与误差复核由本库独立实现。项目未移植或捆绑上述项目的源码，viewpick 的 MoonBit 代码采用 [Apache-2.0](https://github.com/Rising1234Sun/mb-entry-01/blob/v0.2.0/LICENSE)。
