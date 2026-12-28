@@ -28,8 +28,7 @@ fn describe(e : @viewpick.SignalError) -> String {
 }
 
 ///|
-/// 未指定 rows 时生成方案。指定时检查原方案，绝不自动修补遗漏的点。
-fn export_signals(text : String) -> Result[Json, String] {
+fn decode_capture(text : String) -> Result[Capture, String] {
   let input = @json.parse(text, reject_duplicate_keys=true) catch {
     _ => return Err("JSON 格式错误或键名重复")
   }
@@ -48,6 +47,16 @@ fn export_signals(text : String) -> Result[Json, String] {
       return Err(
         "请检查 ticks 字符串数组、lanes 二维整数数组、limits 和可选行号",
       )
+  }
+  Ok(data)
+}
+
+///|
+/// 未指定 rows 时生成方案。指定时检查原方案，绝不自动修补遗漏的点。
+fn export_signals(text : String) -> Result[Json, String] {
+  let data = match decode_capture(text) {
+    Ok(v) => v
+    Err(e) => return Err(e)
   }
   let pins = data.pins.unwrap_or([])
   let signals = match

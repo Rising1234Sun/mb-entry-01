@@ -13,7 +13,9 @@ fn main {
   if args.length() <= ArgStart {
     return demo()
   }
-  let answer = if args.length() == ArgStart + 1 {
+  let answer = if args.length() == ArgStart + 3 && args[ArgStart] == "--compare" {
+    compare_plans(args[ArgStart + 1], args[ArgStart + 2])
+  } else if args.length() == ArgStart + 1 {
     export_signals(args[ArgStart])
   } else {
     Err("请传入一个 JSON 对象，用单引号包住整个参数")
