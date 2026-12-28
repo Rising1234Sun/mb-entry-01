@@ -141,7 +141,13 @@ fn evaluate_rows(
 
 ///|
 fn compare_plans(cap : String, text : String) -> Result[Json, String] {
-  let budget : Int32 = @json.from_json(@json.parse(cap)) catch {
+  let raw = @json.parse(cap, preserve_number_repr=true) catch {
+    _ => return Err("预算必须是非负整数")
+  }
+  if !integer_values(raw) {
+    return Err("预算必须是非负整数")
+  }
+  let budget : Int32 = @json.from_json(raw) catch {
     _ => return Err("预算必须是非负整数")
   }
   if budget < 0 {

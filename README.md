@@ -2,15 +2,15 @@
 
 给多路传感器信号选择一组共同的原始采样时刻。允许每个通道单独设置误差上限、指定事件必须保留、重启后断线。可审查任意外部选点，返回发生超限的通道、区间、行号和精确偏差。适合仪表记录归档、设备事件报告和多条曲线同步回放。纯 MoonBit，无外部运行依赖。
 
-[Mooncakes 0.2.0](https://mooncakes.io/docs/Rising1234Sun/viewpick) · [同版本源码与完整样例](https://github.com/Rising1234Sun/mb-entry-01/tree/v0.2.0)
+[Mooncakes 0.3.0](https://mooncakes.io/docs/Rising1234Sun/viewpick) · [同版本源码与完整样例](https://github.com/Rising1234Sun/mb-entry-01/tree/v0.3.0)
 
-以下演示命令在本模块根目录运行。要在自己的项目中引入库，请看下方的“接入”。
+以下演示命令在本模块根目录运行。用 `moon run cmd/main -- --help` 查看导出、复核和预算对照的参数。要在自己的项目中引入库，请看下方的“接入”。
 
 ## 144 行厨房温湿度记录，最多存 24 行
 
 同一条采样记录包含温度和湿度。如果只按温度挑点，可能漏掉湿度突升的时刻。给定存储上限和各自的最大容差，`--compare` 会找出一组能同时还原两列的原始行，并用相同行数对照三种常规方案。
 
-![同样存下 24 行，均匀取样漏掉了 55.89% 的湿度峰值，双通道选点保留了峰值](https://raw.githubusercontent.com/Rising1234Sun/mb-entry-01/v0.2.0/examples/kitchen.svg)
+![同样存下 24 行，均匀取样漏掉了 55.89% 的湿度峰值，双通道选点保留了峰值](https://raw.githubusercontent.com/Rising1234Sun/mb-entry-01/v0.3.0/examples/kitchen.svg)
 
 在本仓库根目录执行，无需联网。示例采用百分之一摄氏度和百分之一湿度百分点为单位，最大容差分别为 20 和 100。
 
@@ -36,7 +36,7 @@ moon run cmd/main -- --compare 15 "$(cat examples/kitchen.json)"
 | 按温度做 LTTB | 10 | 872 | 882 |
 | 按湿度做 LTTB | 64 | 545 | 609 |
 
-这些数字只说明该数据和容差下的逐点误差，不能据此评判曲线美观程度。可用 [UCI 原始 CSV](https://archive.ics.uci.edu/static/public/374/data.csv) 复跑。辅助脚本使用 Python 3 标准库读取文件并独立核对插值，选点由 MoonBit 的 JS 目标执行，需要 Node.js。
+这些数字只说明该数据和容差下的逐点误差，不能据此评判曲线美观程度。可用 [UCI 原始 CSV](https://archive.ics.uci.edu/static/public/374/data.csv) 复跑。辅助脚本使用 Python 3 标准库读取文件并独立核对插值，选点由 MoonBit 的 JS 目标执行，需要 Node.js。该脚本专用于温湿度双通道，检查两列的顺序、数量和容差。单列或其他数据可直接用 `--compare`。
 
 ```sh
 python3 examples/check_readings.py data.csv
@@ -55,7 +55,8 @@ moon run cmd/main -- '{"ticks":["0","1","2","3","4"],"lanes":[[0,1,2,3,4],[0,4,8
 
 第一条返回 `rows=[[0,2,4]]`、`kept=3` 和 `valid=true`。第二条保留传入的方案，返回 `valid=false`，并在 `violation` 中指出通道 1 的第 2 号采样点超限，偏差为 32/4。所有下标从 0 开始。
 
-- `ticks` 中的每个时间戳都用带引号的十进制整数表示，防止纳秒精度丢失。`lanes` 按通道存放读数，每个通道在 `limits` 中对应一个容差。
+- `ticks` 中的每个时间戳必须是非空字符串，只能使用 ASCII 数字 0 到 9。允许前导零，拒绝符号、空格、下划线和进制前缀。`lanes` 按通道存放读数，每个通道在 `limits` 中对应一个容差。
+- 读数、容差、行号与预算使用数值恰为整数的 JSON 数字。`24.0` 和 `1e2` 有效。会舍入成整数的非整数值，如 `1.00000000000000001` 和 `1e-350`，也会拒绝。
 - 可选 `breaks` 指定各新段的起始行号，`pins` 指定强制保留的行。传入 `rows` 则逐段检查已有方案。误差分子和分母按 64 位整数的字符串形式返回。
 - 数据格式、分段或必选点无效时返回含 `error` 的 JSON 并以非零状态退出。有效输入下的超限结果属于正常诊断。命令行适合小样本，长记录可直接调用以下库接口。
 
@@ -101,11 +102,11 @@ moon run cmd/main
 
 一台仪表重启后，第二段时间戳从零开始。两路数据同时导出时还要保留操作员指定的第 5 号事件。分段结果应为 `[[0, 1, 3], [4, 5, 6, 7]]`。第二段若删去第 5 号事件，审查会返回 `InvalidPin(5)`。
 
-在仓库根目录运行 `moon test usage_test.mbt`，核对[输入和预期结果](https://github.com/Rising1234Sun/mb-entry-01/blob/v0.2.0/usage_test.mbt)。该文件包含三个用例。
+在仓库根目录运行 `moon test usage_test.mbt`，核对[输入和预期结果](https://github.com/Rising1234Sun/mb-entry-01/blob/v0.3.0/usage_test.mbt)。该文件包含三个用例。
 
 ## 接入
 
-在使用方项目根目录执行 `moon add Rising1234Sun/viewpick@0.2.0`，然后在 `moon.pkg` 的 import 列表中加入 `"Rising1234Sun/viewpick"`。调用方应处理无效下标和取样预算不足等错误。
+在使用方项目根目录执行 `moon add Rising1234Sun/viewpick@0.3.0`，然后在 `moon.pkg` 的 import 列表中加入 `"Rising1234Sun/viewpick"`。调用方应处理无效下标和取样预算不足等错误。
 
 ```mbt check
 test {
@@ -137,4 +138,4 @@ test {
 - [Chart.js 的折线抽稀说明](https://www.chartjs.org/docs/latest/configuration/decimation.html)介绍了在屏幕宽度有限时保留极值的用途，供本库的像素预览场景参考。Chart.js 采用 [MIT 许可](https://github.com/chartjs/Chart.js/blob/master/LICENSE.md)。
 - Sveinn Steinarsson 的 [flot-downsample](https://github.com/sveinn-steinarsson/flot-downsample) 提供 LTTB 的论文入口与原型，供固定预算抽样参考。该插件的 [MIT 许可](https://github.com/sveinn-steinarsson/flot-downsample/blob/master/jquery.flot.downsample.js#L1-L22)见源码文件头。
 
-上述参考仅涉及可视化抽样。多通道同步导出与误差复核由本库独立实现。项目未移植或捆绑上述项目的源码，viewpick 的 MoonBit 代码采用 [Apache-2.0](https://github.com/Rising1234Sun/mb-entry-01/blob/v0.2.0/LICENSE)。
+上述参考仅涉及可视化抽样。多通道同步导出与误差复核由本库独立实现。项目未移植或捆绑上述项目的源码，viewpick 的 MoonBit 代码采用 [Apache-2.0](https://github.com/Rising1234Sun/mb-entry-01/blob/v0.3.0/LICENSE)。

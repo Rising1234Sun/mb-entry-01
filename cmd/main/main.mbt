@@ -13,12 +13,34 @@ fn main {
   if args.length() <= ArgStart {
     return demo()
   }
-  let answer = if args.length() == ArgStart + 3 && args[ArgStart] == "--compare" {
+  let option = args[ArgStart]
+  if (option == "--help" || option == "-h") && args.length() == ArgStart + 1 {
+    println("用法：moon run cmd/main -- '<采样 JSON>'")
+    println(
+      "对照：moon run cmd/main -- --compare <预算行数> '<采样 JSON>'",
+    )
+    println(
+      "示例：moon run cmd/main -- --compare 24 \"$(cat examples/kitchen.json)\"",
+    )
+    println(
+      "无参数运行演示。采样 JSON 需包含 ticks、lanes 和 limits。",
+    )
+    return
+  }
+  let answer = if option == "--compare" && args.length() != ArgStart + 3 {
+    Err(
+      "--compare 需要两个参数：非负整数预算行数和一个采样 JSON 对象",
+    )
+  } else if option == "--compare" {
     compare_plans(args[ArgStart + 1], args[ArgStart + 2])
+  } else if option[:].has_prefix("-") {
+    Err("选项或参数不正确，请使用 --help 查看用法")
   } else if args.length() == ArgStart + 1 {
     export_signals(args[ArgStart])
   } else {
-    Err("请传入一个 JSON 对象，用单引号包住整个参数")
+    Err(
+      "导出或复核只接受一个 JSON 参数，请使用 --help 查看用法",
+    )
   }
   match answer {
     Ok(out) => println(out.stringify())

@@ -37,6 +37,20 @@ def check(ids, kept, lanes, limits):
     ]
 
 
+def named_methods(out, data):
+    """这个示例只接受温度、湿度两列，不能少算或错标任何一个对照。"""
+    if len(data["lanes"]) != 2 or len(data["limits"]) != 2:
+        raise ValueError("需要 T1 和 RH_1 两个通道及其各自的容差")
+    single = out["lttb"]
+    channels = [r["channel"] for r in single]
+    if channels != [0, 1]:
+        raise ValueError(f"单通道对照应按温度、湿度顺序各出现一次，实际为 {channels}")
+    return (
+        ("同步", out["joint"]), ("均匀", out["uniform"]),
+        ("按温度", single[0]["result"]), ("按湿度", single[1]["result"]),
+    )
+
+
 def replay(path):
     with path.open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
@@ -59,8 +73,10 @@ def replay(path):
             raise ValueError("行数超出预算")
         counts["可行窗口"] += 1
         counts["保留行"] += kept
-        methods = [out["joint"], out["uniform"], *[r["result"] for r in out["lttb"]]]
-        for name, result in zip(("同步", "均匀", "按温度", "按湿度"), methods):
+        scale = out["per_mille"]
+        if not 0 <= scale <= 1000 or out["limits"] != [v * scale // 1000 for v in LIMITS]:
+            raise ValueError(f"窗口 {i} 的容差档位不符")
+        for name, result in named_methods(out, data):
             ids, = result["rows"]
             if check(ids, kept, data["lanes"], out["limits"]) != result["outside"]:
                 raise ValueError(f"窗口 {i} 的 {name} 逐点复算不符")

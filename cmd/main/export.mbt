@@ -29,7 +29,11 @@ fn describe(e : @viewpick.SignalError) -> String {
 
 ///|
 fn decode_capture(text : String) -> Result[Capture, String] {
-  let input = @json.parse(text, reject_duplicate_keys=true) catch {
+  let input = @json.parse(
+    text,
+    reject_duplicate_keys=true,
+    preserve_number_repr=true,
+  ) catch {
     _ => return Err("JSON 格式错误或键名重复")
   }
   guard input is Object(fields) else { return Err("需要一个采样对象") }
@@ -40,6 +44,22 @@ fn decode_capture(text : String) -> Result[Capture, String] {
     }
     if v is Null {
       return Err("字段 \{key} 不能为 null")
+    }
+    if key == "ticks" {
+      guard v is Array(times) else {
+        return Err("ticks 必须是时间戳数组")
+      }
+      for i, time in times {
+        guard time is String(s) &&
+          !s.is_empty() &&
+          s.iter().all(c => c.is_ascii_digit()) else {
+          return Err(
+            "ticks[\{i}] 必须为仅含 0 到 9 的十进制字符串",
+          )
+        }
+      }
+    } else if !integer_values(v) {
+      return Err("字段 \{key} 只能包含整数")
     }
   }
   let data : Capture = @json.from_json(input) catch {
