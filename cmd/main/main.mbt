@@ -1,6 +1,35 @@
 ///|
-/// 传感器在中间断开过一次。每 16 个样本等距取点会同时漏掉正负峰。
+/// Node 同时传入解释器和脚本名，其他目标只传入程序名。
+#cfg(target="js")
+const ArgStart : Int32 = 2
+
+///|
+#cfg(not(target="js"))
+const ArgStart : Int32 = 1
+
+///|
 fn main {
+  let args = @env.args()
+  if args.length() <= ArgStart {
+    return demo()
+  }
+  let answer = if args.length() == ArgStart + 1 {
+    export_signals(args[ArgStart])
+  } else {
+    Err("请传入一个 JSON 对象，用单引号包住整个参数")
+  }
+  match answer {
+    Ok(out) => println(out.stringify())
+    Err(message) => {
+      println(({ "error": Json(message) } : Json).stringify())
+      @env.exit(2)
+    }
+  }
+}
+
+///|
+/// 传感器在中间断开过一次。每 16 个样本等距取点会同时漏掉正负峰。
+fn demo() -> Unit {
   let multi = @viewpick.signals(
     [0L, 1L, 2L, 3L, 4L, 5L, 6L],
     [[10, 11, 12, 13, 14, 15, 16], [0, 4, 8, 6, 4, 2, 0]],
