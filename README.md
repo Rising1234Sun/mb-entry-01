@@ -90,4 +90,9 @@ test {
 - 三角形按样本数分桶，基于 Double 相对坐标，面积并列取最早，极接近的浮点值受舍入影响。它不负责信号重建或统计聚合。
 - 测试以枚举分列为独立参照，覆盖 2,400 组重复时间、分段、极值和平局数据，另有跨块极值、长时间戳、无数据、告警和交互缩放回归。
 
-可视化抽稀背景见 [Chart.js 说明](https://www.chartjs.org/docs/latest/configuration/decimation.html) 和 [LTTB 论文与原型](https://github.com/sveinn-steinarsson/flot-downsample)。本项目独立实现，未移植第三方源码。Apache-2.0。
+## 参考范围与许可
+
+- [Chart.js 的折线抽稀说明](https://www.chartjs.org/docs/latest/configuration/decimation.html)介绍了在屏幕宽度有限时保留极值的用途，供本库的像素预览场景参考。Chart.js 采用 [MIT 许可](https://github.com/chartjs/Chart.js/blob/master/LICENSE.md)。
+- Sveinn Steinarsson 的 [flot-downsample](https://github.com/sveinn-steinarsson/flot-downsample) 提供 LTTB 的论文入口与原型，供固定预算抽样参考。该插件的 [MIT 许可](https://github.com/sveinn-steinarsson/flot-downsample/blob/master/jquery.flot.downsample.js#L1-L22)见源码文件头。
+
+上述参考仅涉及可视化抽样。多通道同步导出与误差复核由本库独立实现。项目未移植或捆绑上述项目的源码，viewpick 的 MoonBit 代码采用 [Apache-2.0](LICENSE)。
